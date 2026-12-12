@@ -1,0 +1,22 @@
+@startuml
+class Cotizador
+class SolicitudService
+class EstadosSolicitud
+interface Notificador
+class NotificadorAdapter
+class NotificadorLegacy
+interface Suscriptor
+class Cliente
+class Tecnico
+class Solicitud
+class HistorialEstado
+Cliente "1" -- "*" Solicitud
+Tecnico "0..1" -- "*" Solicitud
+Solicitud "1" -- "*" HistorialEstado
+SolicitudService --> Cotizador
+SolicitudService --> EstadosSolicitud
+SolicitudService --> Notificador
+NotificadorAdapter ..|> Notificador
+NotificadorAdapter --> NotificadorLegacy
+SolicitudService --> Suscriptor
+@enduml

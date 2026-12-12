@@ -1,0 +1,17 @@
+@startuml
+actor Operador
+participant ApiController
+participant SolicitudService
+participant EstadosSolicitud
+database MySQL
+participant Observadores
+Operador -> ApiController: PATCH estado + versión + detalle
+ApiController -> SolicitudService: transicionar(...)
+SolicitudService -> MySQL: cargar solicitud
+SolicitudService -> EstadosSolicitud: validar transición
+EstadosSolicitud --> SolicitudService: transición aceptada
+SolicitudService -> MySQL: actualizar solicitud + insertar historial (tx)
+SolicitudService -> Observadores: emitir evento único
+SolicitudService --> ApiController: solicitud actualizada
+ApiController --> Operador: 200 + nueva versión
+@enduml

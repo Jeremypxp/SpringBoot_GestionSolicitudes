@@ -1,0 +1,320 @@
+{
+  "info": {
+    "name": "Examen Arquitectura de Software 2026-II",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clienteId",
+      "value": "1"
+    },
+    {
+      "key": "tecnicoId",
+      "value": "1"
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "ef-demo-2026-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Crear solicitud (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"clienteId\":{{clienteId}},\"tipo\":\"SOFTWARE\",\"equipos\":3,\"prioridad\":\"URGENTE\"}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('crea en 201', () => pm.response.to.have.status(201));",
+              "const r=pm.response.json(); if(r.solicitud){pm.collectionVariables.set('requestId',r.solicitud.id); pm.collectionVariables.set('requestVersion',r.solicitud.version);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Repetir clave y contenido (200 mismo ID)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"clienteId\":{{clienteId}},\"tipo\":\"SOFTWARE\",\"equipos\":3,\"prioridad\":\"URGENTE\"}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('reintento 200',()=>pm.response.to.have.status(200));",
+              "pm.test('mismo ID',()=>pm.expect(pm.response.json().solicitud.id).eql(Number(pm.collectionVariables.get('requestId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Misma clave, otro contenido (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"clienteId\":{{clienteId}},\"tipo\":\"SOFTWARE\",\"equipos\":4,\"prioridad\":\"URGENTE\"}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('conflicto 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Cantidad inválida (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "ef-invalid-qty"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"clienteId\":{{clienteId}},\"tipo\":\"SOFTWARE\",\"equipos\":11,\"prioridad\":\"NORMAL\"}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('entrada inválida 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - ID inexistente (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/solicitudes/99999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('no existe 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06a - Rechazar tecnico incompatible (400)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/tecnico/2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('tecnico incompatible 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Asignar tecnico compatible",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/tecnico/{{tecnicoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('asignación válida 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Transicion valida a ASIGNADA",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"destino\":\"ASIGNADA\",\"detalle\":\"asignada a técnico\",\"version\":1}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/estado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('transición 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Transicion invalida desde ASIGNADA a RESUELTA (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"destino\":\"RESUELTA\",\"detalle\":\"sin atención\",\"version\":2}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/estado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('transición inválida 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Version obsoleta (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"destino\":\"EN_ATENCION\",\"detalle\":\"inicio\",\"version\":0}"
+        },
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/estado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('versión obsoleta 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Filtros y paginacion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/solicitudes?estado=ASIGNADA&prioridad=URGENTE&page=0&size=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('filtro 200',()=>pm.response.to.have.status(200));",
+              "pm.test('page size <= 10',()=>pm.expect(pm.response.json().content.length).to.be.at.most(10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Historial",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/solicitudes/{{requestId}}/historial"
+      }
+    },
+    {
+      "name": "13 - Dashboard dinamico",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard"
+      }
+    }
+  ]
+}

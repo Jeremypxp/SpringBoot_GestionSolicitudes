@@ -1,0 +1,6 @@
+package pe.ef.gestion.repo; import pe.ef.gestion.domain.*; import org.springframework.data.jpa.repository.*; import org.springframework.data.repository.query.Param; import org.springframework.data.domain.*; import java.time.*; import java.util.*;
+public interface SolicitudRepository extends JpaRepository<Solicitud,Long>{
+ Page<Solicitud> findByEstado(Estado estado,Pageable p); List<Solicitud> findByClienteId(Long id); List<Solicitud> findByTecnicoIdAndEstadoIn(Long id,Collection<Estado> estados); List<Solicitud> findByFechaRegistroBetween(LocalDateTime inicio,LocalDateTime fin,Pageable p); boolean existsByClienteId(Long id); boolean existsByTecnicoId(Long id);
+ @Query("select s from Solicitud s where (:estado is null or s.estado=:estado) and (:prioridad is null or s.prioridad=:prioridad) and (:tecnico is null or s.tecnico.id=:tecnico) and (:cliente is null or s.cliente.id=:cliente) and (:desde is null or s.fechaRegistro>=:desde) and (:hasta is null or s.fechaRegistro<:hasta)") Page<Solicitud> filtrar(@Param("estado") Estado e,@Param("prioridad") Prioridad p,@Param("tecnico") Long t,@Param("cliente") Long c,@Param("desde") LocalDateTime d,@Param("hasta") LocalDateTime h,Pageable pageable);
+ long countByEstado(Estado e); List<Solicitud> findByEstadoIn(Collection<Estado> estados);
+}

@@ -1,0 +1,10 @@
+﻿Ejecucion: mvn test
+Resultado: BUILD SUCCESS
+Total: 25 pruebas, 0 fallas, 0 errores, 0 omitidas
+CotizadorTest: 11 aprobadas
+EstadosSolicitudTest: 8 aprobadas
+TransaccionSolicitudTest: 3 aprobadas
+AplicacionWebTest: 3 aprobadas (Thymeleaf home, dashboard REST, pagina DTO)
+Integracion: H2 en modo MySQL; se valida rollback de solicitud e historial y version obsoleta.
+No valida: MySQL XAMPP, seed sobre MySQL, Postman en produccion ni hosting.
+Fecha local: 2026-12-12

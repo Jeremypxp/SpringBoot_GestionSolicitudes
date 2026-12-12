@@ -1,0 +1,5 @@
+/01_Proyecto/target/
+/target/
+/.github/modernize/
+*.log
+.env

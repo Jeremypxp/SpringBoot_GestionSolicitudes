@@ -1,0 +1,3 @@
+package pe.ef.gestion.domain;
+import jakarta.persistence.*;
+@Entity @Table(name="idempotencias", uniqueConstraints=@UniqueConstraint(columnNames="clave")) public class Idempotencia { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(nullable=false,unique=true) private String clave; @Column(nullable=false,length=1000) private String huella; @ManyToOne(optional=false) private Solicitud solicitud; protected Idempotencia(){} public Idempotencia(String k,String h,Solicitud s){clave=k;huella=h;solicitud=s;} public String getHuella(){return huella;} public Solicitud getSolicitud(){return solicitud;} }
